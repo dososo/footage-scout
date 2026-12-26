@@ -4,6 +4,7 @@ import re
 from urllib.parse import urlencode, urlsplit
 from .. import licenses
 from ..core import FscError
+from ..http import RobotsDenied
 from . import cand, https, media, native, number, text
 
 THIRD = re.compile(r"copyright|©|courtesy|all rights reserved|getty|shutterstock|pond5|licensed", re.I)
@@ -58,7 +59,19 @@ class Djangoplicity(Page):
         s.HOST, s.PATH = s.SITES[src["id"]]
 
     def search(s, q, n):
-        t = page(s, f"https://{s.HOST}{s.PATH}?" + urlencode(dict(search=q)))
+        base = f"https://{s.HOST}{s.PATH}"
+        try:
+            t = page(s, base + "?" + urlencode(dict(search=q)))
+        except RobotsDenied:
+            if s.src["id"] != "esahubble":
+                raise
+            # 站内搜索受限时，仅在公开目录第一页本地匹配标题，目录仍须通过 robots 检查。
+            t = page(s, base + "viewall/")
+            rows = re.findall(rf'<a href="/videos/({s.ID})/">\s*<img [^>]*?alt="([^"]*)"', t)
+            words = q.casefold().split()
+            titles = ((i, (text(title) or "").casefold()) for i, title in rows if i not in s.NAV)
+            hits = (i for i, title in titles if words and all(w in title for w in words))
+            return [f"esahubble:{i}" for i in slugs(hits, n)]
         ids = re.findall(rf'data-url="{re.escape(s.PATH)}({s.ID})/"|<a href="{re.escape(s.PATH)}({s.ID})/"[^>]*>\s*<span class="title"', t)
         return [f"{s.src['id']}:{i}" for i in slugs((a or b for a, b in ids if (a or b) not in s.NAV), n)]
 
