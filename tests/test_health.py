@@ -104,3 +104,17 @@ def test_unreadable_then_recovered(monkeypatch):
         rows, old = smoke.run(None, load_sources(), old, D, "eso")
         assert rows[0]["verdict"] == "HOLD" and old["sources"]["eso"]["review_pending"]
         assert old["sources"]["eso"]["reviewed_sha256"] == "a"*64
+
+@need
+def test_agency_terms():
+    def read(i, page):
+        class HTTP:
+            def get(self, u, src, ttl): return page.encode()
+        return smoke.terms(HTTP(), load_sources()[i])
+    footer = '<a>Policies &amp; Contacts</a> &nbsp;&#124;&nbsp; Server: 1</div>'
+    assert read("nasa_eol", "A"+footer) == read("nasa_eol", "A"+footer.replace(": 1", ": 2"))
+    assert read("nasa_eol", "A"+footer) != read("nasa_eol", "B"+footer)
+    assert read("nps", "<title>Temporary Server Error - CMSB</title>") is None
+    body = "<article>Public domain</article>"
+    assert read("nasa_svs", "news"+body) == read("nasa_svs", body) != read("nasa_svs", body.replace("Public", "Not public"))
+    assert read("nasa_svs", "Public domain") is None
