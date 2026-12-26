@@ -1,5 +1,5 @@
 schema_version: 1.0.0
-generated_at: '2026-11-24'
+generated_at: '2026-12-25'
 sources:
 - id: nasa_images
   tier: T1
@@ -149,13 +149,12 @@ sources:
   source_trust: A
   gate_default: per_rules
   verify_status: official_read
-  verified_at: '2026-11-24'
+  verified_at: '2026-12-25'
   politeness:
     max_concurrency: 1
     min_interval_ms: 10000
     ua_required: true
-  notes: all items CC or PD; robots crawl-delay 10; OAI unreachable once then Identify
-    ok 2026-11-24
+  notes: 按 oi:license 逐条核验，保留署名及出处。另见 https://www.openbeelden.nl/terms.en
   terms_url: https://www.openbeelden.nl/api
 - id: commons
   tier: T1
@@ -305,14 +304,13 @@ sources:
   source_trust: B
   gate_default: per_rules
   verify_status: official_read
-  verified_at: '2026-11-24'
+  verified_at: '2026-12-25'
   politeness:
     max_concurrency: 2
     min_interval_ms: 1000
     ua_required: true
-  notes: licence read from site footer; linked to CC BY 4.0; search and link only
-    (files are streamed via Mux, no direct file)
-  terms_url: https://dareful.com/
+  notes: 逐条核对 CC BY 4.0，仅检索和链接交接
+  terms_url: https://dareful.com/about-dareful-completely-free-4k-stock-video/
 - id: vidsplay
   tier: T2
   status: active
@@ -573,12 +571,12 @@ sources:
   source_trust: A
   gate_default: per_rules
   verify_status: official_read
-  verified_at: '2026-11-24'
+  verified_at: '2026-12-25'
   politeness:
     max_concurrency: 2
     min_interval_ms: 1000
     ua_required: true
-  notes: must state AI modification
+  notes: 完整可见署名，说明修改及 AI 使用，商用须排除可识别人物，不含标志及未授权配乐
   terms_url: https://www.eso.org/public/outreach/copyright/
 - id: noirlab
   tier: T2
@@ -596,14 +594,14 @@ sources:
   derivatives: 'yes'
   ai_use: unknown
   source_trust: A
-  gate_default: per_rules
-  verify_status: official_read
+  gate_default: hold
+  verify_status: stale
   verified_at: '2026-11-24'
   politeness:
     max_concurrency: 2
     min_interval_ms: 1000
     ua_required: true
-  notes: ''
+  notes: 已取得正文，待人工签收。人物商用须明确许可，标志及配乐另核
   terms_url: https://noirlab.edu/public/copyright/
 - id: esa
   tier: T2
