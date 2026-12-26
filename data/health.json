@@ -74,7 +74,8 @@
       "failures": 0,
       "last_ok": "2026-11-24",
       "error": null,
-      "terms_sha256": "f5d203446bf572af082160af28a676c58619811f5b2352810e95d6ae963eda39"
+      "terms_sha256": "bd3af4bc33310ae426786f0d772c4521273de3cbabf3f0b9744f723fa51119e7",
+      "reviewed_sha256": "bd3af4bc33310ae426786f0d772c4521273de3cbabf3f0b9744f723fa51119e7"
     },
     "nasa_images": {
       "week": "2026-W48",
@@ -90,7 +91,8 @@
       "failures": 0,
       "last_ok": "2026-11-24",
       "error": null,
-      "terms_sha256": "694a490c1ae450189a59eff82bc560adea6932a2e9053e2ef73d637758795fd3"
+      "terms_sha256": "fadbeb2792b58e559a8681215c4ed0c77e331bf38f2b3533ffbf9b48d7637292",
+      "reviewed_sha256": "fadbeb2792b58e559a8681215c4ed0c77e331bf38f2b3533ffbf9b48d7637292"
     },
     "netflix_open": {
       "week": "2026-W48",
@@ -116,7 +118,8 @@
       "failures": 0,
       "last_ok": "2026-11-24",
       "error": null,
-      "terms_sha256": "d3e3ec34a3357fc5e969da816908faa447f86ca1ccf75178e6e70a506a78b37a"
+      "terms_sha256": "d8acce938fe58fd2e9c44c9bce97d7eb6e3f1db116cabc52328d0a006e9d1baf",
+      "reviewed_sha256": "d8acce938fe58fd2e9c44c9bce97d7eb6e3f1db116cabc52328d0a006e9d1baf"
     },
     "openbeelden": {
       "week": "2026-W48",
