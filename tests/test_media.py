@@ -2,7 +2,7 @@ import io, json, os, pathlib, shutil, subprocess, httpx, pytest
 from footage_scout import media, register as reg, manifest as M, core, cli, licenses, providers
 from footage_scout.core import FscError, load_sources, digest, write_json, read_json, file_sha256
 from helpers import make
-from conftest import TODAY
+from conftest import REVIEW_DATE as TODAY
 S = load_sources(); R = httpx.Response
 pytestmark = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg missing")
 def ff(*a): subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True, stdin=subprocess.DEVNULL)
@@ -171,3 +171,6 @@ def test_clip_duration_check(proj, monkeypatch):
     with pytest.raises(FscError, match="duration"): media.clip(proj, "commons:1", 0, 1)
     assert not list((proj/"clips").iterdir())
 def test_lock_released_after_register(rg, tmp_path): rg(); assert not (tmp_path/"p/.fsc.lock").exists()
+
+def test_unverified_page_not_cleared(rg):
+    assert rg("https://dareful.com/unknown/")["gate"]["verdict"] == "HOLD"

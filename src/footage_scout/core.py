@@ -49,15 +49,27 @@ def validate(name, obj):
     return obj
 
 
-@lru_cache
 def load_sources():
-    d = yaml.safe_load(_res("data", "sources.yaml").read_text("utf-8"))
+    # 长驻 MCP 进程也要在下次门禁检查时读到新发布的冻结记录。
+    files = [_res("data", name) for name in ("sources.yaml", "health.json")]
+    try:
+        return _sources(*(p.read_bytes() for p in files))
+    except OSError as e:
+        raise FscError(f"cannot load source data: {e}") from e
+
+
+@lru_cache(maxsize=1)
+def _sources(table, health):
+    d = yaml.safe_load(table.decode("utf-8"))
     validate("sources", d)
     out = {s["id"]: s for s in d["sources"]}
     if len(out) != len(d["sources"]):
         raise FscError("duplicate source id")
     from .health import overlay
-    return overlay(out, read_json(_res("data", "health.json"), "health"))
+    try:
+        return overlay(out, validate("health", json.loads(health)))
+    except ValueError as e:
+        raise FscError(f"cannot read health.json: {e}") from e
 
 
 def read_json(path, schema=None):

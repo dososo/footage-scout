@@ -42,6 +42,8 @@ def register(root, brief, shot_id, page, file, sources, http=None, title=None, a
         aid = f"{src['id']}:page-{hashlib.sha256(page.encode()).hexdigest()[:16]}"
         # the user's own words never become licence terms; nothing about the single item was verified
         lic, prov = licenses.from_source(src, third=True), "unknown"
+        if src["id"] in ("dareful", "eso", "noirlab", "openbeelden"):
+            lic = licenses.make(third=True, url=src.get("terms_url"))
         title, author = providers.text(title) or f.stem, providers.text(author)
     g = gate.evaluate(src, lic, brief, shot.get("will_edit", True), prov, today)
     if g["verdict"] == "BLOCK":
@@ -79,6 +81,8 @@ def register(root, brief, shot_id, page, file, sources, http=None, title=None, a
                 if old:
                     if old["sha256"] != sha:
                         raise FscError("this page is already registered with a different file")
+                    if g["verdict"] == "HOLD" and old["gate"]["verdict"] in ("PASS", "WARN"):
+                        raise FscError("licence gate HOLD: registration requires review")
                     return dict(asset_id=aid, path=old["path"], sha256=sha, gate=old["gate"], status="already_present")
                 med = media.probe(tmp)
                 if med is None and shutil.which("ffprobe"):

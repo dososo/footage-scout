@@ -81,10 +81,13 @@ class Djangoplicity(Page):
         lic = licenses.from_source(s.src, third=True)
         if not author or THIRD.search(author):
             lic = licenses.make(third=True, url=s.src["terms_url"])
+        plain = text(t, 10 ** 7) or ""
+        if s.src["id"] == "eso" and re.search(r"not for commercial use|non-commercial use only|identifiable person", plain, re.I):
+            lic["commercial"] = "no"
         hd = (1920, 1080) if k and k.startswith("hd_1080") else (None, None)
         c = cand(s.src, i, meta(t, "og:title"), None, s.url(i), files.get(k), lic, None, media(seconds(row.get("Duration")), *hd))
         c["author"] = author
-        plain = re.sub(r"not AI[- ]generated", "", text(t, 10 ** 7) or "", flags=re.I)
+        plain = re.sub(r"not AI[- ]generated", "", plain, flags=re.I)
         if re.search(r"(this|material|video|image)[^.]{0,40}\b(is|was|are|were)\b[^.]{0,20}AI[- ]generated", plain, re.I):
             c["provenance"] = "ai_generated"
         return c

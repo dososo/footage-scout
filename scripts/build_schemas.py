@@ -22,6 +22,7 @@ change={'kind':{'enum':['trim','crop','scale','speed','color','stabilize','denoi
 X['edit_plan']=o(dict(schema_version=ver,project=st,brief_sha256=sha,clips=arr(o(dict(asset_id=st,path=st,sha256=sha,media={'anyOf':[media,{'type':'null'}]},segment={'anyOf':[seg,{'type':'null'}]},license_id=st,rules=arr({'enum':['no_edit','no_ai_edit','disclose_ai_edit','credit','check_third_party']}),credit=st))),left_out=arr(o(dict(asset_id=st,reason=st)))))
 X['edit_report']=o(dict(schema_version=ver,brief_sha256=sha,items=arr(o(dict(asset_id=st,sha256=sha,changes=arr(o(change,['kind']),minItems=1,maxItems=50))),minItems=1,maxItems=500)))
 X['health']=o(dict(schema_version=ver,generated_at=st,sources={'type':'object','additionalProperties':o(dict(week={'type':'string','pattern':r'^\d{4}-W\d{2}$'},before={'type':'integer','minimum':0},failures={'type':'integer','minimum':0},last_ok={'type':['string','null']},error={'type':['string','null']},terms_sha256={'anyOf':[sha,{'type':'null'}]}))}))
+X['health']['properties']['sources']['additionalProperties']['properties'].update(reviewed_sha256=sha, review_pending={'type':'boolean'})
 X['candidate_set']=o(dict(schema_version=ver,brief=X['brief'],brief_sha256=sha,candidates=arr(X['candidate']),notices=arr({'type':'string'})))
 d=pathlib.Path(__file__).resolve().parents[1]/'schemas'
 for n,v in X.items(): (d/f'{n}.schema.json').write_text(json.dumps({'$schema':S,'$id':f'https://footage-scout.invalid/{n}.schema.json','title':n,**v},indent=2)+'\n')

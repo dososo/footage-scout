@@ -17,6 +17,13 @@ def step(old, ok, error, terms, today):
         n = old.get("before", 0)
     d = dict(week=w, before=n, failures=0 if ok else n + 1, last_ok=today.isoformat() if ok else (old or {}).get("last_ok"),
              error=None if ok else str(error)[:300], terms_sha256=terms or (old or {}).get("terms_sha256"))
+    # 旧版健康表只存一份哈希，迁移时锁定上次基线。仅人工审核可清除待审标记。
+    old = old or {}
+    reviewed = old.get("reviewed_sha256") or old.get("terms_sha256")
+    if reviewed:
+        d["reviewed_sha256"] = reviewed
+    if pending(old) or (terms and reviewed and terms != reviewed):
+        d["review_pending"] = True
     return d
 
 
@@ -31,7 +38,16 @@ def overlay(sources, health):
     for i, h in health["sources"].items():
         if i in sources:
             sources[i] = dict(sources[i], status=status(sources[i]["status"], h))
+            if pending(h):
+                sources[i]["verify_status"] = "stale"
+                if sources[i].get("gate_default") == "per_rules":
+                    sources[i]["gate_default"] = "hold"
     return sources
+
+
+def pending(h):
+    return bool(h.get("review_pending") or
+                (h.get("reviewed_sha256") and h["reviewed_sha256"] != h.get("terms_sha256")))
 
 
 def terms_hash(page):

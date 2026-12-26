@@ -8,13 +8,13 @@ nasa_svs|T1|degraded|space_science|svs.gsfc.nasa.gov|public_domain_agency|PD-unl
 ia|T1|active|history_archive|archive.org|per_item|per_item|per_item|per_item|per_item|per_item|B|official_read|https://archive.org/about/terms|Prelinger items with an explicit CC licenseurl only, always third-party WARN; terms dated 2014-12-31 read in a browser 2026-11-23: declared licence may be used to the extent the declarer is trusted
 ia_nasa|T1|active|space_science|archive.org|per_item|per_item|per_item|per_item|per_item|per_item|B|probed|https://archive.org/about/terms|same adapter as ia
 loc|T1|active|history_archive|www.loc.gov,tile.loc.gov|per_item|per_item|per_item|per_item|per_item|per_item|A|official_read|https://www.loc.gov/legal/|20 req/min, 1h block; use /film-and-videos/?fo=json because robots disallows /search
-openbeelden|T1|active|history_archive|www.openbeelden.nl|per_item|per_item|per_item|per_item|per_item|per_item|A|official_read|https://www.openbeelden.nl/api|all items CC or PD; robots crawl-delay 10; OAI unreachable once then Identify ok 2026-11-24
+openbeelden|T1|active|history_archive|www.openbeelden.nl|per_item|per_item|per_item|per_item|per_item|per_item|A|official_read|https://www.openbeelden.nl/api|按 oi:license 逐条核验，保留署名及出处。另见 https://www.openbeelden.nl/terms.en
 commons|T1|active|general,nature,history_archive|commons.wikimedia.org,upload.wikimedia.org|per_item|per_item|per_item|per_item|per_item|per_item|A|official_read|https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia|serial requests per API:Etiquette; documented API allowed
 netflix_open|T1|active|cinematic_test|s3.amazonaws.com,opencontent.netflix.com|site_license|CC-BY-4.0|yes|yes|yes|unknown|A|official_read|https://opencontent.netflix.com/|path-restricted to bucket download.opencontent.netflix.com
 peertube|T1|active|general|sepiasearch.org|per_item|per_item|per_item|per_item|per_item|per_item|C|probed|https://framasoft.org/en/legals/|instance hosts are resolved at fetch time and validated against the item URL
 mixkit|T3|active|general,motion_background|mixkit.co,assets.mixkit.co|per_item|Mixkit-Stock-Video-Free|no|yes|yes|unknown|A|official_read|https://mixkit.co/terms/|link hand-off only, no automated access: terms s.9 forbid access in any way not expressly permitted and bots for mass download
 coverr|T3|active|general|coverr.co,cdn.coverr.co|site_license|Coverr|no|yes|yes|no_training|A|official_read|https://coverr.co/license|link hand-off only: website terms 3(vii) forbid robots and any automated access; API/MCP needs an account; skip Premium; AI items flagged
-dareful|T2|active|nature,general|dareful.com|site_license|CC-BY-4.0|yes|yes|yes|unknown|B|official_read|https://dareful.com/|licence read from site footer; linked to CC BY 4.0; search and link only (files are streamed via Mux, no direct file)
+dareful|T2|active|nature,general|dareful.com|site_license|CC-BY-4.0|yes|yes|yes|unknown|B|official_read|https://dareful.com/about-dareful-completely-free-4k-stock-video/|逐条核对 CC BY 4.0，仅检索和链接交接
 vidsplay|T2|active|general|www.vidsplay.com|site_license|Vidsplay|yes|yes|yes|no_training|B|official_read|https://www.vidsplay.com/terms/|visible credit link; no as-is redistribution; robots Content-Signal ai-train=no
 isorepublic|T2|active|general|isorepublic.com|site_license|CC0-1.0|no|yes|yes|unknown|B|official_read|https://isorepublic.com/license/|
 freenaturestock|T2|active|nature|freenaturestock.com|site_license|CC0-1.0|no|yes|yes|unknown|B|official_read|https://freenaturestock.com/license/|robots Content-Signal ai-train=no
@@ -25,8 +25,8 @@ beachfront|T2|hold|general|www.beachfrontbroll.com|per_item|unknown|unknown|unkn
 nasa_eol|T2|active|space_science,earth_science|eol.jsc.nasa.gov|public_domain_agency|NASA-media|yes|yes|yes|unknown|A|official_read|https://eol.jsc.nasa.gov/FAQ/|credit Earth Science and Remote Sensing Unit, NASA JSC
 esawebb|T2|active|space_science|esawebb.org,cdn.esawebb.org|site_license|CC-BY-4.0|yes|yes|yes|unknown|A|official_read|https://esawebb.org/copyright/|credit not hidden; music excluded
 esahubble|T2|active|space_science|esahubble.org,cdn.esahubble.org|site_license|CC-BY-4.0|yes|yes|yes|unknown|A|official_read|https://esahubble.org/copyright/|credit burned in or visible as end credit; music excluded
-eso|T2|active|space_science|www.eso.org,cdn.eso.org,cdn2.eso.org|site_license|CC-BY-4.0|yes|yes|yes|disclose_ai_modification|A|official_read|https://www.eso.org/public/outreach/copyright/|must state AI modification
-noirlab|T2|active|space_science|noirlab.edu,storage.noirlab.edu|site_license|CC-BY-4.0|yes|yes|yes|unknown|A|official_read|https://noirlab.edu/public/copyright/|
+eso|T2|active|space_science|www.eso.org,cdn.eso.org,cdn2.eso.org|site_license|CC-BY-4.0|yes|yes|yes|disclose_ai_modification|A|official_read|https://www.eso.org/public/outreach/copyright/|完整可见署名，说明修改及 AI 使用，商用须排除可识别人物，不含标志及未授权配乐
+noirlab|T2|active|space_science|noirlab.edu,storage.noirlab.edu|site_license|CC-BY-4.0|yes|yes|yes|unknown|A|stale|https://noirlab.edu/public/copyright/|已取得正文，待人工签收。人物商用须明确许可，标志及配乐另核
 esa|T2|hold|space_science|www.esa.int|per_item|ESA-website-terms|yes|no|no|unknown|A|official_read|https://www.esa.int/terms-and-conditions|site terms non-commercial/no derivatives; separate image-video terms page not found
 noaa|T2|hold|earth_science|www.noaa.gov|public_domain_agency|unknown|unknown|unknown|unknown|unknown|A|probed||official page returned 403
 usgs|T2|active|earth_science,nature|www.usgs.gov,usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com,usgs-ocapsv2-public-output-media.s3.us-west-2.amazonaws.com,d9-wret.s3.us-west-2.amazonaws.com|public_domain_agency|PD-unless-noted|yes|yes|yes|unknown|A|official_read|https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits|
@@ -88,7 +88,9 @@ for l in R.strip().splitlines():
       gate_default='block' if st in('blocked','excluded') else 'per_rules' if (v=='official_read' and st in('active','degraded') and 'unspecified' not in lid) else 'hold',
       verify_status=v,verified_at='2026-11-23' if i=='ia' else D if v=='official_read' and i!='nasa_svs' else '2026-11-20',
       politeness=dict(max_concurrency=t1rate[0],min_interval_ms=t1rate[1],ua_required=True),notes=n)
+    if i in ('dareful','eso','openbeelden'): r['verified_at']='2026-12-25'
+    if i=='noirlab': r['verified_at']='2026-11-24'
     if u: r['terms_url']=u
     out.append(r)
 p=pathlib.Path(__file__).resolve().parents[1]/'data/sources.yaml'
-tmp=p.with_suffix('.tmp'); tmp.write_text(yaml.safe_dump({'schema_version':'1.0.0','generated_at':D,'sources':out},allow_unicode=True,sort_keys=False)); tmp.replace(p)
+tmp=p.with_suffix('.tmp'); tmp.write_text(yaml.safe_dump({'schema_version':'1.0.0','generated_at':'2026-12-25','sources':out},allow_unicode=True,sort_keys=False)); tmp.replace(p)

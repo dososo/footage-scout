@@ -2,6 +2,7 @@ import copy, datetime as dt, pathlib, pytest
 from footage_scout import licenses
 FX = pathlib.Path(__file__).parent / "fixtures"
 TODAY = dt.date(2026, 11, 24)
+REVIEW_DATE = dt.date(2026, 12, 25)
 @pytest.fixture
 def fx(): return lambda n: (FX / n).read_bytes()
 @pytest.fixture

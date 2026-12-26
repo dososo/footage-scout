@@ -2,7 +2,7 @@ import re, httpx, pytest
 from footage_scout import providers, gate, licenses
 from footage_scout.core import load_sources, FscError, validate
 from helpers import make
-from conftest import TODAY
+from conftest import REVIEW_DATE as TODAY
 S = load_sources(); R = httpx.Response
 def setup(sid, h):
     x, c, calls = make(lambda r: R(404) if r.url.path.startswith("/robots.txt") else h(r)); return providers.get(x, S[sid]), calls
@@ -16,15 +16,15 @@ def test_djangoplicity(sid, f, i, host, dur, fx, brief):
     ids = a.search("a b&c", 5); assert len(ids) == len(set(ids)) == 5 and "search=a+b%26c" in calls[1][1]
     assert not {x.split(":")[1] for x in ids} & {"viewall", "archive", "search", "feed"}
     c = a.resolve(f"{sid}:{i}"); assert c["file_url"].startswith(f"https://{host}/") and "/hd_1080" in c["file_url"] and c["file_url"].endswith(f"{i}.mp4")
-    assert c["author"] and c["media"]["duration_s"] == dur and c["license"]["license_id"] == "CC-BY-4.0" and c["license"]["third_party_rights_flag"]
-    assert check(c, brief) == "WARN" and c["provenance"] == "unknown"
+    assert c["author"] and c["media"]["duration_s"] == dur and c["license"]["license_id"] == ("UNKNOWN" if sid == "noirlab" else "CC-BY-4.0") and c["license"]["third_party_rights_flag"]
+    assert check(c, brief) == ("HOLD" if sid == "noirlab" else "WARN") and c["provenance"] == "unknown"
     assert a.previews(f"{sid}:{i}") == [a.previews(f"{sid}:{i}")[0]] and f"/videoframe/{i}.jpg" in a.previews(f"{sid}:{i}")[0]
     with pytest.raises(FscError, match="not found"): a.resolve(f"{sid}:other1")
     assert a.page_id(f"https://{S[sid]['hosts'][0]}{a.a.PATH}{i}/") == f"{sid}:{i}" and a.page_id(f"https://evil.org{a.a.PATH}{i}/") is None
 def test_credit_rules(fx, brief):
-    t = fx("t2_noir_item.html").decode()
+    t = fx("t2_eso_item.html").decode()
     for body in (t.replace('<div class="credit">', '<div class="credit">© Getty, '), t.replace('class="credit"', 'class="x"')):
-        a, _ = setup("noirlab", lambda r: R(200, text=body)); c = a.resolve("noirlab:noirlab1912a"); assert c["license"]["license_id"] == "UNKNOWN" and check(c, brief) == "HOLD"
+        a, _ = setup("eso", lambda r: R(200, text=body)); c = a.resolve("eso:eso2612a"); assert c["license"]["license_id"] == "UNKNOWN" and check(c, brief) == "HOLD"
 def test_ai_marker(fx):
     t = fx("t2_eso_item.html").decode(); assert "<strong>not</strong> AI generated" in t
     a, _ = setup("eso", lambda r: R(200, text=t.replace("<strong>not</strong> AI generated", "AI generated"))); assert a.resolve("eso:eso2612a")["provenance"] == "ai_generated"
@@ -66,3 +66,13 @@ def test_t1_previews(fx):
 def test_dareful_foreign_preview(fx):
     t = re.sub(r'property="og:image" content="[^"]*"', 'property="og:image" content="https://ak.picdn.net/x.jpg"', fx("t2_dar_item.html").decode()); assert "picdn.net/x.jpg" in t
     assert setup("dareful", lambda r: R(200, text=t))[0].previews("dareful:winter-forest-hike") == []
+
+def test_eso_restrictions(fx, brief):
+    t = fx("t2_eso_item.html").decode()
+    a, _ = setup("eso", lambda r: R(200, text=t))
+    c = a.resolve("eso:eso2612a")
+    assert check(c, dict(brief, dataset_or_training=True)) == "HOLD"
+    assert check(c, dict(brief, ai="generative")) == "WARN"
+    assert check(c, dict(brief, use="commercial")) == "HOLD"
+    t += "<p>Not for commercial use</p>"
+    assert check(a.resolve("eso:eso2612a"), dict(brief, use="commercial")) == "BLOCK"

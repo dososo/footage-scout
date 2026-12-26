@@ -99,3 +99,9 @@ def test_cli(brief, tmp_path, vid, capsys):
     put(tmp_path, "s1/q.mp4", vid); (tmp_path/"inbox/s1/a.mp4").unlink(); assert cli.main(["inbox", str(tmp_path/"shotlist.json")]) == 1
 def test_links_skip_inactive(brief):
     s = {"pexels": dict(S["pexels"], status="retired")}; assert H.links(b2(brief), s) == []
+
+def test_mac_origin_order_without_native_xattr(monkeypatch, tmp_path):
+    data = plistlib.dumps(["https://videos.pexels.com/1.mp4", PAGE], fmt=plistlib.FMT_BINARY)
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(H, "_xattr", lambda path, name: data)
+    assert H.origin(tmp_path/"clip.mp4") == [PAGE, "https://videos.pexels.com/1.mp4"]
