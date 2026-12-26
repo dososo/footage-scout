@@ -20,6 +20,9 @@ def build(manifest, langs=("zh", "en")):
             t = x["tasl"]
             url = re.sub(r"[\s<>]", "", t["source"])
             mods = list(x["modifications"])
+            if x["license"]["ai_use"] == "disclose_ai_modification":
+                label = "已使用 AI 修改" if lang == "zh" else "Modified with AI"
+                mods = [label + m[7:] if m.split(":", 1)[0] == "ai_edit" else m for m in mods]
             if x["segment"]:
                 mods.append(f"{x['segment']['in_s']}–{x['segment']['out_s']} s")
             hold = "" if x["gate"]["verdict"] in ("PASS", "WARN") else nc + " "
