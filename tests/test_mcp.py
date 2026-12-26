@@ -98,3 +98,25 @@ def test_credits_edit(manifest, root):
     for bad in ("../o.json", "/etc/a.json", "r.txt"):
         try: assert call("build_credits", project="p", edit_report=bad).is_error
         except Exception as e: assert "pattern" in str(e).lower() or "valid" in str(e).lower()
+
+def test_live_freeze_cli_and_mcp(brief, root, monkeypatch):
+    from footage_scout import core
+    from test_score import cand
+    from argparse import Namespace
+    call("plan_shots", project="p", brief=brief)
+    b = cli.normalise(brief)
+    c = cand(b, "nasa_images:a")
+    path = root/"w/p/candidates.json"
+    core.write_json(path, dict(schema_version="1.0.0", brief=b, brief_sha256=core.digest(b), candidates=[c], notices=[]))
+    original = core._res
+    health = core.read_json(original("data", "health.json"))
+    local = root/"health.json"
+    core.write_json(local, health)
+    monkeypatch.setattr(core, "_res", lambda k, n: local if n == "health.json" else original(k, n))
+    args = Namespace(candidates=path, use=None, ai=None)
+    assert cli.cmd_gate(args)[1] == 0
+    health["sources"]["nasa_images"]["review_pending"] = True
+    core.write_json(local, health)
+    assert cli.cmd_gate(args)[1] == 2
+    assert call("check_license", project="p").structured_content["results"][0]["verdict"] == "HOLD"
+    assert call("fetch_footage", project="p").structured_content["confirm_token"] is None
