@@ -3,7 +3,7 @@ from urllib.parse import parse_qs, urlsplit
 from footage_scout import gate, providers
 from footage_scout.core import FscError, load_sources, validate
 from helpers import make
-from conftest import TODAY
+from conftest import REVIEW_DATE as TODAY
 S = load_sources(); R = httpx.Response
 def setup(sid, h):
     x, c, calls = make(lambda r: R(404) if r.url.path.startswith("/robots.txt") else h(r)); return providers.get(x, S[sid]), calls
