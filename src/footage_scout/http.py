@@ -10,6 +10,10 @@ JSON_CAP = 20 << 20
 READ_LIMIT = 120
 
 
+class RobotsDenied(FscError):
+    """站点明确禁止访问当前路径。"""
+
+
 def user_agent(env=os.environ):
     c = env.get("FSC_CONTACT_URL", "")
     ok = re.fullmatch(r"https://[A-Za-z0-9./_~-]+", c)
@@ -142,7 +146,7 @@ class Http:
                 self._check_ip(host)
                 # documented APIs (T1) follow their API policy; every page-read source follows robots.txt, on every hop
                 if src["tier"] != "T1" and not robots.allowed(self._robots(host, src), url):
-                    raise FscError(f"robots.txt disallows this path on {host}")
+                    raise RobotsDenied(f"robots.txt disallows this path on {host}")
                 self._pace(host, src)
                 try:
                     r = self.client.send(self.client.build_request(method, url), stream=True)

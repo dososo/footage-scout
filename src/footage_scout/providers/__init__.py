@@ -176,13 +176,26 @@ class Loc:
     def __init__(s, http, src): s.http, s.src = http, src
 
     def search(s, q, n):
-        # /film-and-videos/ only: robots.txt disallows /search
-        d = s.http.json("https://www.loc.gov/film-and-videos/?" + urlencode(dict(q=q, fo="json", c=n, fa="online-format:video")), s.src)
+        outage = None
+        # 只用官方视频和馆藏接口，遵守 robots.txt 对 /search 的限制。
+        try:
+            d = s.http.json("https://www.loc.gov/film-and-videos/?" + urlencode(dict(q=q, fo="json", c=n, fa="online-format:video", at="results")), s.src)
+            rows = d.get("results", [])
+        except FscError as e:
+            if not re.fullmatch(r"www\.loc\.gov: (?:ReadTimeout|ConnectTimeout|HTTP 5(?:02|04|2[0-5]))", str(e)):
+                raise
+            # 全站接口暂不可用时，只检索官方爱迪生馆藏，排除录音和未明确开放的记录。
+            url = "https://www.loc.gov/collections/edison-company-motion-pictures-and-sound-recordings/?"
+            d = s.http.json(url + urlencode(dict(q=q, fo="json")), s.src)
+            rows = [r for r in d["results"] if r.get("access_restricted") is False and isinstance(r.get("online_format"), list) and "video" in r["online_format"]]
+            outage = e
         out = []
-        for r in d.get("results", []):
-            m = re.fullmatch(r"https?://www\.loc\.gov/item/([A-Za-z0-9._-]+)/?", str(r.get("id")))
-            if m and not r.get("access_restricted"):
+        for r in rows:
+            m = re.fullmatch(r"https?://www\.loc\.gov/item/([A-Za-z0-9._-]{1,120})/?", str(r.get("id")))
+            if m and m[1] not in (".", "..") and not r.get("access_restricted"):
                 out.append(f"loc:{m[1]}")
+        if not out and outage:
+            raise outage
         return out[:n]
 
     def resolve(s, aid):
@@ -262,17 +275,26 @@ class OpenBeelden:
 
 
 class Svs:
-    """Search only: the item/media response shape has not been verified, so nothing is resolved to a file."""
+    """仅返回 SVS 官方条目，保留旧编号的引用，不生成下载地址。"""
+    API = "https://science.nasa.gov/wp-json/wp/v2/posts"
+    CATEGORY = 26209
 
     def __init__(s, http, src): s.http, s.src = http, src
 
     def search(s, q, n):
-        d = s.http.json("https://svs.gsfc.nasa.gov/api/search/?" + urlencode(dict(search=q, limit=n)), s.src)
-        return [f"nasa_svs:{int(r['id'])}" for r in d["results"][:n]]
+        params = dict(categories=s.CATEGORY, search=q, per_page=min(n, 100), _fields="id")
+        rows = s.http.json(s.API + "?" + urlencode(params), s.src)
+        return [f"nasa_svs:wp-{int(r['id'])}" for r in rows[:n]]
 
     def resolve(s, aid):
-        i = native(aid, r"\d{1,9}")
-        return cand(s.src, i, f"NASA SVS {i}", "NASA Scientific Visualization Studio", f"https://svs.gsfc.nasa.gov/{i}/", None,
+        i = native(aid, r"(?:wp-)?[0-9]{1,9}")
+        title, page = f"NASA SVS {i}", f"https://svs.gsfc.nasa.gov/{i}/"
+        if i.startswith("wp-"):
+            row = s.http.json(f"{s.API}/{i[3:]}?_fields=link,title,categories", s.src)
+            page, title = row["link"], row["title"]["rendered"]
+            if s.CATEGORY not in row["categories"] or not re.fullmatch(r"https://science\.nasa\.gov/svs/[a-z0-9-]+/", page):
+                raise FscError(f"asset not found: {aid}")
+        return cand(s.src, i, title, "NASA Scientific Visualization Studio", page, None,
                     licenses.make(url=s.src.get("terms_url")))
 
 
