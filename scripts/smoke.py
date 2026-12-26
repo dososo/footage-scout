@@ -45,7 +45,14 @@ def terms(http, src):
     if not u or urlsplit(u).hostname not in src["hosts"] or "#" in u:
         return None
     try:
-        return health.terms_hash(http.get(u, src).decode("utf-8", "replace"))
+        urls = [u]
+        if src["id"] == "openbeelden":
+            urls.append("https://www.openbeelden.nl/terms.en")
+        pages = [http.get(url, src, ttl=0).decode("utf-8", "replace") for url in urls]
+        if any(not page.strip() or re.search(r"verify that you.re not a robot|just a moment[.]{3}|cf-chl-|captcha challenge", page, re.I)
+               for page in pages):
+            return None
+        return health.terms_hash("\n".join(pages))
     except FscError:
         return None
 
@@ -77,8 +84,13 @@ def run(http, S, old, today, only=None, pause=time.sleep):
             h = terms(http, src) or h
             changed = o["terms_sha256"] != h
         new[i] = health.step(o, not err, err, h, today)
+        if not err and not h and o and o.get("terms_sha256"):
+            new[i]["review_pending"] = True
+        changed = changed or health.pending(new[i])
+        if changed and c and c["gate"]["verdict"] in ("PASS", "WARN"):
+            c["gate"]["verdict"] = "HOLD"
         rows.append(dict(id=i, result="fail" if err else "ok", error=err, asset_id=c and c["asset_id"], verdict=c and c["gate"]["verdict"],
-                         terms="not_checked" if not h else "changed" if changed else "ok", failures=new[i]["failures"]))
+                         terms="changed" if changed else "not_checked" if not h else "ok", failures=new[i]["failures"]))
         print(i, rows[-1]["result"], f"{time.monotonic() - t0:.0f}s", flush=True)
     return rows, validate("health", dict(schema_version="1.0.0", generated_at=today.isoformat(), sources=new))
 
