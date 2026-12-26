@@ -33,7 +33,7 @@ sources:
   topics:
   - space_science
   hosts:
-  - svs.gsfc.nasa.gov
+  - science.nasa.gov
   redirect_host_suffixes: []
   license_model: public_domain_agency
   license_id: PD-unless-noted
@@ -44,14 +44,13 @@ sources:
   source_trust: A
   gate_default: per_rules
   verify_status: official_read
-  verified_at: '2026-11-20'
+  verified_at: '2026-12-25'
   politeness:
     max_concurrency: 2
     min_interval_ms: 1000
     ua_required: true
-  notes: terms read 2026-11-20; connection failed twice 2026-11-24; licensed music
-    is not PD
-  terms_url: https://svs.gsfc.nasa.gov/help/
+  notes: 仅检索，逐条核对例外；授权音乐不属公有领域，不提供文件。
+  terms_url: https://science.nasa.gov/svs/svs-faq/
 - id: ia
   tier: T1
   status: active
@@ -495,12 +494,12 @@ sources:
   source_trust: A
   gate_default: per_rules
   verify_status: official_read
-  verified_at: '2026-11-24'
+  verified_at: '2026-12-25'
   politeness:
     max_concurrency: 2
     min_interval_ms: 1000
     ua_required: true
-  notes: credit Earth Science and Remote Sensing Unit, NASA JSC
+  notes: 视频署名 Earth Science and Remote Sensing Unit, NASA Johnson Space Center，附标题和原页。不得暗示背书，商用肖像、第三方素材与音乐另核。
   terms_url: https://eol.jsc.nasa.gov/FAQ/
 - id: esawebb
   tier: T2
@@ -720,14 +719,13 @@ sources:
   source_trust: A
   gate_default: per_rules
   verify_status: official_read
-  verified_at: '2026-11-24'
+  verified_at: '2026-12-25'
   politeness:
     max_concurrency: 2
     min_interval_ms: 1000
     ua_required: true
-  notes: passes only when the item itself says Public domain and credits NPS; NPS-credited
-    without that statement warns; other credits hold
-  terms_url: https://www.nps.gov/aboutus/disclaimer.htm
+  notes: 逐条核验公有领域声明与 NPS 署名。商业出版版权声明须注明对政府原作不主张版权。商标、肖像和第三方权利另核。
+  terms_url: https://www.nps.gov/aboutus/disclaimer.htm?fullweb=1
 - id: footagearchive
   tier: T2
   status: hold
