@@ -58,8 +58,22 @@ def test_openbeelden(fx, brief):
     a, _ = setup("openbeelden", lambda r: R(200, content=b'<!DOCTYPE x [<!ENTITY a "b">]><x/>'))
     with pytest.raises(FscError): a.search("x", 1)
 def test_svs_never_fetchable(brief):
-    a, _ = setup("nasa_svs", lambda r: R(200, json={"results": [{"id": 15122}]}))
-    c = a.resolve(a.search("earth", 1)[0]); assert c["file_url"] is None and check(c, brief) == "HOLD"
+    def respond(r):
+        if r.url.path.endswith("/posts"):
+            assert r.url.params["categories"] == "26209" and r.url.params["search"] == "earth"
+            return R(200, json=[{"id": 1514251}])
+        assert str(r.url).startswith("https://science.nasa.gov/wp-json/wp/v2/posts/1514251?")
+        return R(200, json=dict(link="https://science.nasa.gov/svs/earth/", title=dict(rendered="Earth"), categories=[26209]))
+    a, _ = setup("nasa_svs", respond)
+    ids = a.search("earth", 1)
+    assert ids == ["nasa_svs:wp-1514251"]
+    for aid in [ids[0], "nasa_svs:15122"]:
+        c = a.resolve(aid)
+        assert c["file_url"] is None and check(c, brief) == "HOLD"
+@pytest.mark.parametrize("url,cat", [("https://other.example/svs/test/",26209), ("https://science.nasa.gov/svs/test/",1)])
+def test_svs_wrong_source(url, cat):
+    a, _ = setup("nasa_svs", lambda r: R(200, json=dict(link=url, title=dict(rendered="X"), categories=[cat])))
+    with pytest.raises(FscError): a.resolve("nasa_svs:wp-123")
 @pytest.mark.parametrize("sid", list(providers.ADAPTERS))
 @pytest.mark.parametrize("body", [b"<html>", b"[]", b"null", b'{"a":1}', b'{"collection":{"items":[{}]},"results":[1],"response":{"docs":[2]},"query":{"pages":[3]}}'])
 def test_garbage_is_clean_error(sid, body):
@@ -99,3 +113,56 @@ def test_ob_rights(fx, brief):
             assert "第二作者" in c["author"] and "Haghefilm" in c["author"]
         else:
             assert check(c, brief) == "HOLD"
+
+
+def test_loc_minimal_search_keeps_filters():
+    def search(r):
+        assert r.url.path == "/film-and-videos/"
+        assert dict(r.url.params) == dict(q="train & bus", fo="json", c="1", fa="online-format:video", at="results")
+        return httpx.Response(200, json={"results": [
+            {"id": "http://www.loc.gov/item/1/", "access_restricted": True},
+            {"id": "https://www.loc.gov/item/2/", "access_restricted": False},
+            {"id": "https://www.loc.gov/item/3/", "access_restricted": False},
+        ]})
+    http, _, _ = make(search)
+    assert providers.get(http, load_sources()["loc"]).search("train & bus", 1) == ["loc:2"]
+
+
+def test_loc_outage_is_not_an_empty_result():
+    http, _, _ = make(lambda r: httpx.Response(525))
+    with pytest.raises(FscError, match="HTTP 525"):
+        providers.get(http, load_sources()["loc"]).search("train", 3)
+
+
+@pytest.mark.parametrize("code", [520, 522, 525])
+def test_loc_fallback_search(code):
+    def respond(r):
+        if r.url.path == "/film-and-videos/":
+            return httpx.Response(code)
+        assert r.url.path == "/collections/edison-company-motion-pictures-and-sound-recordings/"
+        assert dict(r.url.params) == dict(q="a & b", fo="json")
+        video = dict(id="http://www.loc.gov/item/00694211/", access_restricted=False, online_format=["video"])
+        return httpx.Response(200, json={"results": [
+            dict(video, id="https://www.loc.gov/item/1/", access_restricted=True),
+            dict(video, id="https://www.loc.gov/item/4/", online_format="not video"),
+            dict(video, id="https://www.loc.gov/item/2/", online_format=["audio"]), video]})
+    http, _, _ = make(respond)
+    assert providers.get(http, load_sources()["loc"]).search("a & b", 3) == ["loc:00694211"]
+
+
+def test_loc_no_fallback_on_denial():
+    http, _, calls = make(lambda r: httpx.Response(403))
+    with pytest.raises(FscError, match="403"):
+        providers.get(http, load_sources()["loc"]).search("train", 3)
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("url", ["https://example.org/item/1/", "https://www.loc.gov/item/../", "http://www.loc.gov/item/./"])
+def test_loc_invalid_collection_preserves_failure(url):
+    def respond(r):
+        if r.url.path == "/film-and-videos/":
+            return R(525)
+        return R(200, json={"results": [dict(id=url, access_restricted=False, online_format=["video"])]})
+    a, _ = setup("loc", respond)
+    with pytest.raises(FscError, match="HTTP 525"):
+        a.search("train", 1)
