@@ -4,7 +4,7 @@ D='2026-11-24'
 # id|tier|status|topics|hosts|license_model|license_id|attr|commercial|derivatives|ai_use|trust|verify|terms_url|notes
 R='''
 nasa_images|T1|active|space_science|images-api.nasa.gov,images-assets.nasa.gov|public_domain_agency|NASA-media|yes|yes|yes|unknown|A|official_read|https://www.nasa.gov/nasa-brand-center/images-and-media/|third-party items marked; no endorsement; identifiable persons need permission commercially
-nasa_svs|T1|degraded|space_science|svs.gsfc.nasa.gov|public_domain_agency|PD-unless-noted|no|yes|yes|unknown|A|official_read|https://svs.gsfc.nasa.gov/help/|terms read 2026-11-20; connection failed twice 2026-11-24; licensed music is not PD
+nasa_svs|T1|degraded|space_science|science.nasa.gov|public_domain_agency|PD-unless-noted|no|yes|yes|unknown|A|official_read|https://science.nasa.gov/svs/svs-faq/|仅检索，逐条核对例外；授权音乐不属公有领域，不提供文件。
 ia|T1|active|history_archive|archive.org|per_item|per_item|per_item|per_item|per_item|per_item|B|official_read|https://archive.org/about/terms|Prelinger items with an explicit CC licenseurl only, always third-party WARN; terms dated 2014-12-31 read in a browser 2026-11-23: declared licence may be used to the extent the declarer is trusted
 ia_nasa|T1|active|space_science|archive.org|per_item|per_item|per_item|per_item|per_item|per_item|B|probed|https://archive.org/about/terms|same adapter as ia
 loc|T1|active|history_archive|www.loc.gov,tile.loc.gov|per_item|per_item|per_item|per_item|per_item|per_item|A|official_read|https://www.loc.gov/legal/|20 req/min, 1h block; use /film-and-videos/?fo=json because robots disallows /search
@@ -22,7 +22,7 @@ beeple|T2|hold|motion_background|www.beeple-crap.com,beeple-crap.com|site_licens
 cutestock|T2|hold|general|cutestockfootage.com|site_license|unknown|unknown|unknown|unknown|unknown|B|probed||
 freestockvideo|T2|hold|general|free-stock.video|site_license|unknown|unknown|unknown|unknown|unknown|B|probed||
 beachfront|T2|hold|general|www.beachfrontbroll.com|per_item|unknown|unknown|unknown|unknown|unknown|B|probed||
-nasa_eol|T2|active|space_science,earth_science|eol.jsc.nasa.gov|public_domain_agency|NASA-media|yes|yes|yes|unknown|A|official_read|https://eol.jsc.nasa.gov/FAQ/|credit Earth Science and Remote Sensing Unit, NASA JSC
+nasa_eol|T2|active|space_science,earth_science|eol.jsc.nasa.gov|public_domain_agency|NASA-media|yes|yes|yes|unknown|A|official_read|https://eol.jsc.nasa.gov/FAQ/|视频署名 Earth Science and Remote Sensing Unit, NASA Johnson Space Center，附标题和原页。不得暗示背书，商用肖像、第三方素材与音乐另核。
 esawebb|T2|active|space_science|esawebb.org,cdn.esawebb.org|site_license|CC-BY-4.0|yes|yes|yes|unknown|A|official_read|https://esawebb.org/copyright/|credit not hidden; music excluded
 esahubble|T2|active|space_science|esahubble.org,cdn.esahubble.org|site_license|CC-BY-4.0|yes|yes|yes|unknown|A|official_read|https://esahubble.org/copyright/|credit burned in or visible as end credit; music excluded
 eso|T2|active|space_science|www.eso.org,cdn.eso.org,cdn2.eso.org|site_license|CC-BY-4.0|yes|yes|yes|disclose_ai_modification|A|official_read|https://www.eso.org/public/outreach/copyright/|完整可见署名，说明修改及 AI 使用，商用须排除可识别人物，不含标志及未授权配乐
@@ -31,7 +31,7 @@ esa|T2|hold|space_science|www.esa.int|per_item|ESA-website-terms|yes|no|no|unkno
 noaa|T2|hold|earth_science|www.noaa.gov|public_domain_agency|unknown|unknown|unknown|unknown|unknown|A|probed||official page returned 403
 usgs|T2|active|earth_science,nature|www.usgs.gov,usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com,usgs-ocapsv2-public-output-media.s3.us-west-2.amazonaws.com,d9-wret.s3.us-west-2.amazonaws.com|public_domain_agency|PD-unless-noted|yes|yes|yes|unknown|A|official_read|https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits|
 usfws|T2|hold|wildlife|www.fws.gov|public_domain_agency|unknown|unknown|unknown|unknown|unknown|A|probed||fetched policy index has no licence text
-nps|T2|active|nature,wildlife|www.nps.gov|public_domain_agency|PD-unless-noted|yes|yes|yes|unknown|A|official_read|https://www.nps.gov/aboutus/disclaimer.htm|passes only when the item itself says Public domain and credits NPS; NPS-credited without that statement warns; other credits hold
+nps|T2|active|nature,wildlife|www.nps.gov|public_domain_agency|PD-unless-noted|yes|yes|yes|unknown|A|official_read|https://www.nps.gov/aboutus/disclaimer.htm?fullweb=1|逐条核验公有领域声明与 NPS 署名。商业出版版权声明须注明对政府原作不主张版权。商标、肖像和第三方权利另核。
 footagearchive|T2|hold|history_archive|www.freestockfootagearchive.com|per_item|unknown|unknown|unknown|unknown|unknown|B|probed||
 pdmovie|T2|hold|history_archive|publicdomainmovie.net|per_item|unknown|unknown|unknown|unknown|unknown|B|probed||
 footagefarm|T2|hold|history_archive|www.footagefarm.com|per_item|unknown|unknown|unknown|unknown|unknown|B|probed||
@@ -88,7 +88,7 @@ for l in R.strip().splitlines():
       gate_default='block' if st in('blocked','excluded') else 'per_rules' if (v=='official_read' and st in('active','degraded') and 'unspecified' not in lid) else 'hold',
       verify_status=v,verified_at='2026-11-23' if i=='ia' else D if v=='official_read' and i!='nasa_svs' else '2026-11-20',
       politeness=dict(max_concurrency=t1rate[0],min_interval_ms=t1rate[1],ua_required=True),notes=n)
-    if i in ('dareful','eso','openbeelden'): r['verified_at']='2026-12-25'
+    if i in ('dareful','eso','openbeelden','nps','nasa_eol','nasa_svs'): r['verified_at']='2026-12-25'
     if i=='noirlab': r['verified_at']='2026-11-24'
     if u: r['terms_url']=u
     out.append(r)
