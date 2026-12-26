@@ -35,6 +35,7 @@ def evaluate(source, lic, brief, will_edit=True, provenance="unknown", today=Non
     if (
         lic["license_id"].lower() in UNRESOLVED
         or any(lic[k] in UNRESOLVED for k in ("attribution_required", "commercial", "derivatives"))
+        or (source.get("id") == "eso" and (train or brief["use"] == "commercial"))
         or source["verify_status"] == "stale" or age > 180 or age < 0
         or (lic["ai_use"] in UNRESOLVED and (gen or train))
     ):
