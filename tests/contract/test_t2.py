@@ -76,3 +76,32 @@ def test_eso_restrictions(fx, brief):
     assert check(c, dict(brief, use="commercial")) == "HOLD"
     t += "<p>Not for commercial use</p>"
     assert check(a.resolve("eso:eso2612a"), dict(brief, use="commercial")) == "BLOCK"
+
+
+def test_hubble_local_search_when_remote_search_disallowed():
+    def respond(r):
+        if r.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow: /*?search=")
+        return httpx.Response(200, text="""
+            <a href="/videos/heic1234a/"><img alt="Galaxy" /></a>
+            <a href="/videos/heic1614a/"><img src="thumb.jpg" alt="Crab Nebula" /></a>
+            <a href="/videos/heic1614a/"><img alt="Crab Nebula" /></a>
+            <a href="/videos/viewall/"><img alt="Nebula" /></a>
+            <a href="https://other.example/videos/b/"><img alt="Nebula" /></a>
+            <a href="/videos/heic1614b/"><img alt="Nebula &amp; star" /></a>""")
+
+    http, _, calls = make(respond)
+    hub = providers.get(http, load_sources()["esahubble"])
+    assert hub.search("nebula", 3) == ["esahubble:heic1614a", "esahubble:heic1614b"]
+    assert calls == [("GET", "https://esahubble.org/robots.txt"), ("GET", "https://esahubble.org/videos/viewall/")]
+    assert hub.search("nebula", 1) == ["esahubble:heic1614a"]
+    assert hub.search("star & nebula", 3) == ["esahubble:heic1614b"]
+    assert not hub.search("quasar", 3)
+
+
+@pytest.mark.parametrize("sid", ["esahubble", "esawebb", "noirlab"])
+def test_no_bypass_of_robots(sid):
+    http, _, calls = make(lambda r: httpx.Response(200, text="User-agent: *\nDisallow: /"))
+    with pytest.raises(FscError, match="robots.txt disallows"):
+        providers.get(http, load_sources()[sid]).search("nebula", 3)
+    assert len(calls) == 1
