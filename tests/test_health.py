@@ -75,3 +75,32 @@ def test_smoke_probe(monkeypatch, files, ok):
     if ok: assert smoke.probe(None, dict(id="nps"))["file_url"] == "u"
     else:
         with pytest.raises(FscError): smoke.probe(None, dict(id="nps"))
+
+def test_pending_review_is_sticky(brief):
+    a, b = "a"*64, "b"*64
+    h = health.step(None, True, None, a, D)
+    for n, observed in enumerate((b, b, None, a, b), 1):
+        h = health.step(h, True, None, observed, D+n*W)
+        assert h["reviewed_sha256"] == a and health.pending(h)
+        s = health.overlay({"eso": load_sources()["eso"]}, {"sources": {"eso": h}})["eso"]
+        assert (s["verify_status"], s["gate_default"]) == ("stale", "hold")
+    assert not health.pending(dict(h, reviewed_sha256=b, review_pending=False))
+    assert health.pending(dict(h, review_pending=False))
+
+@need
+def test_challenge_is_not_terms():
+    class HTTP:
+        def get(self, u, src, ttl):
+            assert ttl == 0
+            return b"Verify that you're not a robot"
+    assert smoke.terms(HTTP(), load_sources()["noirlab"]) is None
+
+@need
+def test_unreadable_then_recovered(monkeypatch):
+    monkeypatch.setattr(smoke, "probe", lambda h, s: dict(asset_id="eso:1", gate=dict(verdict="WARN")))
+    old = dict(schema_version="1.0.0", generated_at="2026-11-01", sources={"eso": health.step(None, True, None, "a"*64, D)})
+    for value in (None, "a"*64):
+        monkeypatch.setattr(smoke, "terms", lambda h, s: value)
+        rows, old = smoke.run(None, load_sources(), old, D, "eso")
+        assert rows[0]["verdict"] == "HOLD" and old["sources"]["eso"]["review_pending"]
+        assert old["sources"]["eso"]["reviewed_sha256"] == "a"*64
