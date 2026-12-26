@@ -241,8 +241,24 @@ class OpenBeelden:
         ms = [(e.get("format"), e.text or "") for e in r.iterfind(".//oi:medium", s.N)]
         ms = [m for m in ms if m[1].lower().endswith(VIDEO)]
         ms.sort(key=lambda m: (m[0] != "hd", not m[1].lower().endswith(".mp4")))
-        return cand(s.src, i, g("title"), g("attributionName") or g("creator"), f"https://www.openbeelden.nl/media/{i}",
-                    https(ms[0][1]) if ms else None, licenses.from_url(g("license")))
+        def values(tag):
+            return list(dict.fromkeys((e.text or "").strip() for e in r.iterfind(f".//oi:{tag}", s.N)))
+
+        urls = values("license")
+        lic = licenses.from_url(urls[0]) if len(urls) == 1 else licenses.make()
+        author = text(values("attributionName") or values("creator"), 4000)
+        page = f"https://www.openbeelden.nl/media/{i}"
+        refs = values("attributionURL")
+        if refs and (len(refs) != 1 or not re.fullmatch(
+                rf"(?:https?://(?:www\.)?(?:openimages\.eu|openbeelden\.nl))?/media/{i}/?", refs[0])):
+            lic = licenses.make()
+        elif refs and not refs[0].startswith("/"):
+            page = https(refs[0])
+        if lic["attribution_required"] == "yes" and not author:
+            lic = licenses.make()
+        c = cand(s.src, i, g("title"), None, page, https(ms[0][1]) if ms else None, lic)
+        c["author"] = author
+        return c
 
 
 class Svs:
