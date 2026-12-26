@@ -52,6 +52,13 @@
                 "type": "null"
               }
             ]
+          },
+          "reviewed_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "review_pending": {
+            "type": "boolean"
           }
         },
         "required": [
