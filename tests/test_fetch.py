@@ -94,3 +94,12 @@ def test_extension_refused(w, tmp_path):
     done, _, errs = w.go(w.prep()[3]); assert not done and "file type" in errs[0]["error"] and w.gets == 0
 def test_download_cap(w, monkeypatch):
     monkeypatch.setattr(F, "MAX_DL", 0); done, _, errs = w.go(w.prep()[3]); assert "cap" in errs[0]["error"] and w.gets == 0
+
+def test_frozen_after_confirmation(w):
+    from footage_scout import health
+    token = w.prep()[-1]
+    sources = health.overlay(dict(S), {"sources": {"commons": {"failures": 0, "review_pending": True}}})
+    assert not F.pending(w.cs, sources, TODAY)[0]
+    with pytest.raises(FscError, match="token"):
+        F.fetch(w.path, w.cs, token, w.http, sources, TODAY)
+    assert w.gets == 0
