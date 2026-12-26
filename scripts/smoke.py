@@ -49,9 +49,18 @@ def terms(http, src):
         if src["id"] == "openbeelden":
             urls.append("https://www.openbeelden.nl/terms.en")
         pages = [http.get(url, src, ttl=0).decode("utf-8", "replace") for url in urls]
-        if any(not page.strip() or re.search(r"verify that you.re not a robot|just a moment[.]{3}|cf-chl-|captcha challenge", page, re.I)
+        if any(not page.strip() or re.search(r"verify that you.re not a robot|just a moment[.]{3}|cf-chl-|captcha challenge|temporary server error", page, re.I)
                for page in pages):
             return None
+        if src["id"] == "nasa_eol":
+            # 负载均衡服务器编号不属于条款，只去除官方页脚中的该字段。
+            pages[0] = re.sub(r"(Policies &amp; Contacts</a>\s*&nbsp;&#124;&nbsp;\s*)Server: [0-9]+(?=\s*</div>)", r"\1", pages[0])
+        if src["id"] == "nasa_svs":
+            # 新站导航栏滚动展示新闻，只比对 FAQ 正文。
+            body = re.search(r"<article\b.*?</article>", pages[0], re.S | re.I)
+            if not body or "public domain" not in body[0].lower():
+                return None
+            pages[0] = body[0]
         return health.terms_hash("\n".join(pages))
     except FscError:
         return None
