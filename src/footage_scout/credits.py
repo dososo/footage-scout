@@ -28,5 +28,8 @@ def build(manifest, langs=("zh", "en")):
             hold = "" if x["gate"]["verdict"] in ("PASS", "WARN") else nc + " "
             out.append(f"- {hold}{_c(t['title'])} | {a}: {_c(t['author'])} | {s}: <{url}> | {l}: {_c(t['license'])} | "
                        f"{ch}: {_c('; '.join(mods)) if mods else un}")
+            if x["source_id"] == "nps":
+                out.append("  商业出版请在版权声明中注明对美国政府原作不主张版权。" if lang == "zh" else
+                           "  For commercial publication, include in the copyright notice: No claim to original U.S. Government works.")
         out.append("")
     return "\n".join(out)
