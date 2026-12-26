@@ -3,7 +3,7 @@ from urllib.parse import parse_qs
 from footage_scout import providers, gate
 from footage_scout.core import load_sources, FscError, validate
 from helpers import make
-from conftest import TODAY
+from conftest import REVIEW_DATE as TODAY
 S = load_sources(); R = httpx.Response
 def setup(sid, h):
     x, c, calls = make(h); return providers.get(x, S[sid]), calls
@@ -80,3 +80,22 @@ def test_commons_nonfree(fx, brief):
 def test_entity_after_prolog_refused():
     a, _ = setup("openbeelden", lambda r: R(200, content=b"<!--" + b"x"*5000 + b'--><!DOCTYPE x [<!ENTITY a "b">]><x/>'))
     with pytest.raises(FscError, match="DTD"): a.search("x", 1)
+
+def test_ob_rights(fx, brief):
+    t = fx("ob_list.xml").decode()
+    a, _ = setup("openbeelden", lambda r: R(200, text=t))
+    for kind, verdict in [("by-nc", "BLOCK"), ("by-nd", "BLOCK"), ("by-sa", "WARN"), ("by", "PASS")]:
+        body = t.replace("publicdomain/mark/1.0", f"licenses/{kind}/4.0")
+        old, t = t, body
+        c = a.resolve("openbeelden:1480524")
+        assert check(c, dict(brief, use="commercial")) == verdict
+        t = old
+    for repl in ("", "<oi:license>https://creativecommons.org/licenses/by/4.0/</oi:license>", "<oi:attributionName>第二作者</oi:attributionName>"):
+        t = fx("ob_list.xml").decode().replace("</oi:license>", "</oi:license>"+repl)
+        if not repl:
+            t = t.replace("oi:license", "oi:missing")
+        c = a.resolve("openbeelden:1480524")
+        if "第二作者" in repl:
+            assert "第二作者" in c["author"] and "Haghefilm" in c["author"]
+        else:
+            assert check(c, brief) == "HOLD"
